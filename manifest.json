@@ -1,0 +1,9 @@
+JSON
+{
+  "name": "Persona 3 塔羅牌計數器",
+  "short_name": "P3 計數器",
+  "start_url": "./p3.html",
+  "display": "standalone",
+  "background_color": "#050b14",
+  "theme_color": "#050b14"
+}
