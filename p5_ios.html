@@ -8,12 +8,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ペルソナ 5 アルカナカウンター</title>
     <style>
-        
         :root {
-            
             --name-size: 24px;
             --num-size: 42px;
-            
             --name-size-landscape: 36px;
             --num-size-landscape: 48px;
         }
@@ -38,7 +35,6 @@
             overflow-x: hidden;
         }
 
-        
         .tarot-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -49,7 +45,6 @@
             margin-bottom: 15px;
         }
 
-        
         .p5-counter-wrapper {
             display: flex;
             align-items: center;
@@ -59,7 +54,6 @@
             min-width: 0;
         }
 
-        
         .btn-triangle {
             width: 24px;
             height: 40px;
@@ -85,7 +79,6 @@
             filter: drop-shadow(0 0 6px rgba(255, 42, 60, 0.8));
         }
 
-        
         .p5-texture-box {
             position: relative;
             flex: 1;
@@ -101,7 +94,6 @@
             transition: transform 0.15s ease, filter 0.3s ease, border-color 0.3s ease;
         }
 
-            
             .p5-texture-box::before {
                 content: '';
                 position: absolute;
@@ -110,7 +102,6 @@
                 z-index: 1;
             }
 
-            
             .p5-texture-box::after {
                 content: '';
                 position: absolute;
@@ -124,7 +115,6 @@
                 box-shadow: 0 0 6px rgba(255, 42, 60, 0.8);
             }
 
-        
         .p5-content {
             position: relative;
             z-index: 4;
@@ -138,7 +128,6 @@
             transform: translateY(2px);
         }
 
-        
         .card-name {
             font-size: var(--name-size);
             font-weight: 900;
@@ -148,7 +137,31 @@
             white-space: nowrap;
         }
 
-        
+        .card-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            font-size: var(--name-size);
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            min-width: 0;
+            max-width: 100%;
+            cursor: pointer;
+            outline: none;
+            box-shadow: none;
+            text-shadow: 1px 1px 3px #000, 0 0 8px rgba(255, 42, 60, 0.5);
+        }
+
+            .card-select option {
+                background: #240407;
+                color: #ffffff;
+            }
+
         .card-num-plain {
             font-size: var(--num-size);
             font-weight: 900;
@@ -159,7 +172,6 @@
             transition: color 0.3s ease, text-shadow 0.3s ease;
         }
 
-        
         .is-max .card-num-plain {
             color: #ffffff;
             text-shadow: 2px 2px 0px #000, 0 0 14px rgba(255, 255, 255, 0.9), 0 0 25px rgba(255, 42, 60, 0.7);
@@ -170,7 +182,6 @@
             border-color: #ffffff;
         }
 
-        
         .pop {
             animation: popBounce 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
@@ -189,7 +200,6 @@
             }
         }
 
-        
         .footer-actions {
             display: flex;
             align-items: center;
@@ -239,7 +249,6 @@
                 background: rgba(255, 42, 60, 0.45);
             }
 
-        
         @media (orientation: landscape) {
             body {
                 padding: 4px 10px 8px 10px;
@@ -260,8 +269,8 @@
                 padding-right: 10%;
             }
 
-            
-            .card-name {
+            .card-name,
+            .card-select {
                 font-size: var(--name-size-landscape);
                 letter-spacing: 0.5px;
             }
@@ -295,31 +304,53 @@
 </head>
 <body>
 
-    
     <div class="tarot-grid" id="tarotGrid"></div>
 
-    
     <div class="footer-actions">
         <button class="btn-reset" onclick="resetAll()">RESET</button>
         <a href="index.html" class="btn-back">HOME</a>
     </div>
 
     <script>
+        const dropdownCardOptions = [
+            "女　帝", "皇　帝", "法　王", "隠　者", "剛　毅",
+            "刑死者", "死　神", "節　制", "悪　魔", "塔",
+            "月", "太　陽", "審　判", "道化師",
+            "星", "魔術師", "永　劫",
+            "信　念", "戦　車", "恋　愛"
+        ];
+
         const tarotCards = [
             { id: 0, name: "愚　者" },
             { id: 1, name: "魔術師" },
             { id: 2, name: "正　義" },
             { id: 3, name: "女　帝" },
-            { id: 4, name: "信　念" },
-            { id: 5, name: "恋　愛" },
-            { id: 6, name: "死　神" },
-            { id: 7, name: "星" },
-            { id: 8, name: "戦　車" },
-            { id: 9, name: "隠　者" }
+            { id: 4, name: "死　神" },
+            { id: 5, name: "星" },
+            { id: 6, name: "信　念", isDropdown: true, customText: "" },
+            { id: 7, name: "隠　者" },
+            { id: 8, name: "戦　車", isDropdown: true, customText: "" },
+            { id: 9, name: "恋　愛", isDropdown: true, customText: "" }
         ];
 
         let counts = Array(tarotCards.length).fill(0);
         const gridContainer = document.getElementById('tarotGrid');
+
+        function handleDropdownChange(index, value, event) {
+            if (event) event.stopPropagation();
+            const card = tarotCards[index];
+
+            if (value === "__CUSTOM__") {
+                const input = prompt("任意のカード名を入力：", card.customText || "");
+                if (input !== null && input.trim() !== "") {
+                    card.customText = input.trim();
+                    card.name = card.customText;
+                }
+            } else {
+                card.name = value;
+            }
+            renderGrid();
+        }
 
         function renderGrid() {
             gridContainer.innerHTML = '';
@@ -331,26 +362,51 @@
                 wrapper.className = `p5-counter-wrapper ${isMax}`;
                 wrapper.id = `wrapper-${index}`;
 
+                let nameHtml = `<span class="card-name">${card.name}</span>`;
+
+                if (card.isDropdown) {
+                    const currentVal = card.name || "";
+                    const allOptions = [...dropdownCardOptions];
+                    if (currentVal && !allOptions.includes(currentVal)) {
+                        allOptions.unshift(currentVal);
+                    }
+
+                    const optionsHtml = [
+                        ...allOptions.map(opt =>
+                            `<option value="${opt}" ${currentVal === opt ? "selected" : ""}>${opt}</option>`
+                        ),
+                        `<option value="__CUSTOM__">＋ 任意のカード名を入力…</option>`
+                    ].join("");
+
+                    nameHtml = `
+                            <select class="card-select"
+                                onclick="event.stopPropagation()"
+                                onchange="handleDropdownChange(${index}, this.value, event)">
+                                ${optionsHtml}
+                            </select>
+                        `;
+                }
+
                 wrapper.innerHTML = `
-                                <button class="btn-triangle" onclick="updateCount(${index}, -1)">
-                                    <svg class="triangle-icon" viewBox="0 0 24 24">
-                                        <polygon points="17,4 6,12 17,20"/>
-                                    </svg>
-                                </button>
+                        <button class="btn-triangle" onclick="updateCount(${index}, -1)">
+                            <svg class="triangle-icon" viewBox="0 0 24 24">
+                                <polygon points="17,4 6,12 17,20"/>
+                            </svg>
+                        </button>
 
-                                <div class="p5-texture-box" onclick="updateCount(${index}, 1)">
-                                    <div class="p5-content">
-                                        <span class="card-name">${card.name}</span>
-                                        <span class="card-num-plain" id="num-${index}">${count}</span>
-                                    </div>
-                                </div>
+                        <div class="p5-texture-box" onclick="updateCount(${index}, 1)">
+                            <div class="p5-content">
+                                ${nameHtml}
+                                <span class="card-num-plain" id="num-${index}">${count}</span>
+                            </div>
+                        </div>
 
-                                <button class="btn-triangle" onclick="updateCount(${index}, 1)">
-                                    <svg class="triangle-icon" viewBox="0 0 24 24">
-                                        <polygon points="7,4 18,12 7,20"/>
-                                    </svg>
-                                </button>
-                            `;
+                        <button class="btn-triangle" onclick="updateCount(${index}, 1)">
+                            <svg class="triangle-icon" viewBox="0 0 24 24">
+                                <polygon points="7,4 18,12 7,20"/>
+                            </svg>
+                        </button>
+                    `;
                 gridContainer.appendChild(wrapper);
             });
         }
